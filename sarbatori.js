@@ -1,5 +1,5 @@
-/* Decor de sărbători: ninsoare fină, instalație de beculețe pe margini + scroll la #mic-dejun din link.
-   Rulează doar unde există elemente .xs-snow / .xs-lights (randate doar când flag-ul SARBATORI e true).
+/* Decor de sărbători: ninsoare fină, lumini calde estompate în hero + scroll la #mic-dejun din link.
+   Rulează doar unde există elemente .xs-snow / .xs-bokeh (randate doar când flag-ul SARBATORI e true).
    Ca să scoți decorul: pune SARBATORI = false în acasa.dc.html și Meniu.dc.html. */
 (function () {
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -36,7 +36,7 @@
       W = Math.max(1, r.width); H = Math.max(1, r.height);
       cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      var target = Math.min(90, Math.round((W * H) / 16000 * density));
+      var target = Math.min(50, Math.round((W * H) / 24000 * density));
       while (flakes.length < target) flakes.push(flake(true));
       flakes.length = target;
     }
@@ -82,118 +82,108 @@
     });
   }
 
-  /* ---------- Instalație de beculețe (lumină caldă) pe marginile ecranului ---------- */
-  var NS = 'http://www.w3.org/2000/svg';
-  function el(tag, attrs, parent) {
-    var e = document.createElementNS(NS, tag);
-    for (var k in attrs) e.setAttribute(k, attrs[k]);
-    if (parent) parent.appendChild(e);
-    return e;
-  }
-  function makeLights(host) {
+  /* ---------- Lumini calde estompate (bokeh), ca beculețele văzute prin geam, fără fir ---------- */
+  function makeBokeh(host) {
     if (started.has(host)) return;
     started.add(host);
-    var svg = el('svg', { width: '100%', height: '100%', style: 'position:absolute;inset:0;overflow:visible' }, host);
-    var seed = 7;
-    function rand() { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }
+    var cv = document.createElement('canvas');
+    cv.setAttribute('aria-hidden', 'true');
+    cv.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none';
+    host.appendChild(cv);
+    var ctx = cv.getContext('2d');
+    var W = 0, H = 0, dpr = 1, orbs = [], sprites = {}, raf = null, last = 0, visible = true;
+    var COLORS = [[255, 196, 120], [255, 214, 160], [255, 170, 90], [255, 228, 190]];
 
-    function topEdge() {
-      var strip = document.querySelector('.xs-strip');
-      var hdr = document.querySelector('header');
-      var b = strip ? strip.getBoundingClientRect().bottom : (hdr ? hdr.getBoundingClientRect().bottom : 0);
-      return Math.max(0, Math.round(b));
+    function sprite(ci, r) {
+      var key = ci + ':' + r;
+      if (sprites[key]) return sprites[key];
+      var s = document.createElement('canvas'), d = Math.ceil(r * 2 + 4);
+      s.width = s.height = d;
+      var c = s.getContext('2d'), col = COLORS[ci], m = d / 2;
+      var g = c.createRadialGradient(m, m, 0, m, m, r);
+      var rgb = col[0] + ',' + col[1] + ',' + col[2];
+      g.addColorStop(0, 'rgba(' + rgb + ',.6)');
+      g.addColorStop(0.55, 'rgba(' + rgb + ',.42)');
+      g.addColorStop(0.85, 'rgba(' + rgb + ',.3)');
+      g.addColorStop(1, 'rgba(' + rgb + ',0)');
+      c.fillStyle = g; c.beginPath(); c.arc(m, m, r, 0, Math.PI * 2); c.fill();
+      sprites[key] = s;
+      return s;
     }
-
-    function bulb(g, x, y, rot) {
-      var d = (2.6 + rand() * 3.2).toFixed(2), dl = (-rand() * 6).toFixed(2);
-      var b = el('g', { transform: 'translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ') rotate(' + rot.toFixed(1) + ')' }, g);
-      var tw = el('g', { 'class': 'xs-bulb', style: 'animation-duration:' + d + 's;animation-delay:' + dl + 's' }, b);
-      el('circle', { cx: 0, cy: 5, r: 19, fill: 'url(#xsGlow)' }, tw);
-      el('rect', { x: -1.3, y: -0.5, width: 2.6, height: 2.6, rx: 0.6, fill: '#2b2520' }, tw);
-      el('ellipse', { cx: 0, cy: 5, rx: 2.5, ry: 3.6, fill: 'url(#xsBulb)' }, tw);
-    }
-
-    function build() {
-      while (svg.firstChild) svg.removeChild(svg.firstChild);
-      seed = 7;
-      var W = host.clientWidth, H = host.clientHeight;
-      if (!W || !H) return;
-      var mobile = W < 700;
-      var defs = el('defs', {}, svg);
-      var st = el('style', {}, defs);
-      st.textContent = '@keyframes xsTw{0%,100%{opacity:1}50%{opacity:.5}}' +
-        '.xs-bulb{animation:xsTw 3s ease-in-out infinite}' +
-        '@media (prefers-reduced-motion:reduce){.xs-bulb{animation:none}}';
-      var gl = el('radialGradient', { id: 'xsGlow' }, defs);
-      el('stop', { offset: '0', 'stop-color': '#FFD08A', 'stop-opacity': '.85' }, gl);
-      el('stop', { offset: '.35', 'stop-color': '#FFB55E', 'stop-opacity': '.32' }, gl);
-      el('stop', { offset: '1', 'stop-color': '#FF9A3C', 'stop-opacity': '0' }, gl);
-      var bl = el('radialGradient', { id: 'xsBulb', cx: '.4', cy: '.35', r: '.7' }, defs);
-      el('stop', { offset: '0', 'stop-color': '#FFFDF4' }, bl);
-      el('stop', { offset: '.45', 'stop-color': '#FFE3A8' }, bl);
-      el('stop', { offset: '1', 'stop-color': '#F0A64A' }, bl);
-
-      var wireCol = 'rgba(52,44,36,.95)';
-      var g = el('g', {}, svg);
-      var top = topEdge();
-
-      // ghirlandă sus: arcade (catenare) agățate sub bandă
-      var swags = Math.max(2, Math.min(6, Math.round(W / (mobile ? 190 : 300))));
-      var sw = W / swags, sag = mobile ? 20 : 30, y0 = top + 1;
-      var d = 'M0 ' + y0;
-      for (var i = 0; i < swags; i++) {
-        var x1 = i * sw, x2 = (i + 1) * sw;
-        d += ' Q' + (x1 + sw / 2).toFixed(1) + ' ' + (y0 + sag * 2).toFixed(1) + ' ' + x2.toFixed(1) + ' ' + y0;
+    function size() {
+      var b = host.getBoundingClientRect();
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      W = Math.max(1, b.width); H = Math.max(1, b.height);
+      cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      var mobile = W < 700, n = mobile ? 11 : 16;
+      orbs = [];
+      for (var i = 0; i < n; i++) {
+        // mai multe spre margini și sus, ca să nu acopere titlul
+        var edge = Math.random() < 0.7;
+        var x = edge ? (Math.random() < 0.5 ? Math.random() * W * 0.28 : W - Math.random() * W * 0.28) : Math.random() * W;
+        var y = Math.random() * H * (edge ? 1 : 0.35);
+        var r = Math.round((mobile ? 14 : 20) + Math.random() * (mobile ? 30 : 46));
+        orbs.push({ x: x, y: y, r: r, ci: i % COLORS.length,
+          a: 0.16 + Math.random() * 0.26, vx: (Math.random() - 0.5) * 5, vy: -2 - Math.random() * 5,
+          ph: Math.random() * 6.28, f: 0.15 + Math.random() * 0.3 });
       }
-      el('path', { d: d, stroke: wireCol, 'stroke-width': 1.3, fill: 'none' }, g);
-      var per = mobile ? 5 : 7;
-      for (i = 0; i < swags; i++) {
-        for (var k = 1; k < per; k++) {
-          var t = k / per, xa = i * sw, xm = xa + sw / 2, xb = xa + sw;
-          var x = (1 - t) * (1 - t) * xa + 2 * (1 - t) * t * xm + t * t * xb;
-          var y = (1 - t) * (1 - t) * y0 + 2 * (1 - t) * t * (y0 + sag * 2) + t * t * y0;
-          bulb(g, x, y, (rand() - 0.5) * 30);
-        }
-      }
-
-      // laterale: șiraguri care coboară pe marginile stânga / dreapta
-      var inset = mobile ? 5 : 9, step = mobile ? 54 : 62;
-      [inset, W - inset].forEach(function (xBase, side) {
-        var pts = [], yy;
-        for (yy = y0; yy <= H + 180; yy += 6) pts.push([xBase + Math.sin(yy / 47 + side * 2) * 2.5, yy]);
-        el('path', { d: 'M' + pts.map(function (p) { return p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join(' L'), stroke: wireCol, 'stroke-width': 1.2, fill: 'none' }, g);
-        var n = 0;
-        for (yy = y0 + step * 0.6; yy <= H + 170; yy += step) {
-          var xw = xBase + Math.sin(yy / 47 + side * 2) * 2.5;
-          var off = (n++ % 2 ? 1 : -1) * 3;
-          bulb(g, xw + off, yy, (side ? -1 : 1) * (n % 2 ? 18 : -18) + (rand() - 0.5) * 16);
-        }
-      });
     }
-
-    var lastW = 0, lastH = 0, lastTop = -1;
-    var _build = build;
-    build = function (force) {
-      var W = host.clientWidth, H = host.clientHeight, T = topEdge();
-      // pe telefon bara de adresă schimbă înălțimea la scroll: nu redesenăm pentru asta
-      if (force !== true && W === lastW && T === lastTop && H <= lastH + 150) return;
-      lastW = W; lastH = H; lastTop = T;
-      _build();
-    };
-    build(true);
-    var tmr;
-    function rebuild() { clearTimeout(tmr); tmr = setTimeout(build, 120); }
-    window.addEventListener('resize', rebuild, { passive: true });
-    // banda de sus poate apărea după ce fonturile se încarcă
-    setTimeout(build, 600);
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(build);
+    function draw(t) {
+      ctx.clearRect(0, 0, W, H);
+      ctx.globalCompositeOperation = 'lighter';
+      for (var i = 0; i < orbs.length; i++) {
+        var o = orbs[i], s = sprite(o.ci, o.r);
+        ctx.globalAlpha = o.a * (0.75 + 0.25 * Math.sin(o.ph + t * o.f));
+        ctx.drawImage(s, o.x - s.width / 2, o.y - s.height / 2);
+      }
+      ctx.globalAlpha = 1;
+      ctx.globalCompositeOperation = 'source-over';
+    }
+    function tick(now) {
+      raf = null;
+      if (!visible) return;
+      var dt = last ? Math.min((now - last) / 1000, 0.05) : 0;
+      last = now;
+      for (var i = 0; i < orbs.length; i++) {
+        var o = orbs[i];
+        o.x += o.vx * dt; o.y += o.vy * dt;
+        if (o.y < -o.r) { o.y = H + o.r; }
+        if (o.x < -o.r) o.x = W + o.r; else if (o.x > W + o.r) o.x = -o.r;
+      }
+      draw(now / 1000);
+      raf = requestAnimationFrame(tick);
+    }
+    size();
+    if (reduce) draw(0); else raf = requestAnimationFrame(tick);
+    var lw = W;
+    if (window.ResizeObserver) new ResizeObserver(function () {
+      var w = host.getBoundingClientRect().width;
+      if (Math.abs(w - lw) > 1) { lw = w; size(); if (reduce) draw(0); }
+    }).observe(host);
+    if (window.IntersectionObserver && !reduce) {
+      new IntersectionObserver(function (es) {
+        visible = es[0].isIntersecting;
+        if (visible && !raf) { last = 0; raf = requestAnimationFrame(tick); }
+      }).observe(host);
+    }
   }
 
+  // Variante de comparat în preview: ?decor=lumini (implicit) | zapada | nimic
+  var DECOR = (function () {
+    var m = /[?&]decor=([a-z]+)/.exec(location.search);
+    return m ? m[1] : 'lumini';
+  })();
+
   function scan() {
-    var els = document.querySelectorAll('.xs-snow');
-    for (var i = 0; i < els.length; i++) makeSnow(els[i]);
-    var ls = document.querySelectorAll('.xs-lights');
-    for (var j = 0; j < ls.length; j++) makeLights(ls[j]);
+    if (DECOR !== 'nimic') {
+      var els = document.querySelectorAll('.xs-snow');
+      for (var i = 0; i < els.length; i++) makeSnow(els[i]);
+    }
+    if (DECOR === 'lumini') {
+      var bs = document.querySelectorAll('.xs-bokeh');
+      for (var j = 0; j < bs.length; j++) makeBokeh(bs[j]);
+    }
   }
 
   // Link din pagina de meniu: /#mic-dejun -> derulează după ce pagina s-a randat

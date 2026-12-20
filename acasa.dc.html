@@ -107,11 +107,6 @@
     </sc-if>
   </header>
 
-  <!-- SĂRBĂTORI: instalație de beculețe pe marginile ecranului (desenată din sarbatori.js) -->
-  <sc-if value="{{ sarbatori }}" hint-placeholder-val="{{ true }}">
-    <div class="xs-lights" aria-hidden="true" style="position:fixed;inset:0;z-index:58;pointer-events:none;overflow:hidden"></div>
-  </sc-if>
-
   <sc-if value="{{ navOpen }}" hint-placeholder-val="{{ false }}">
     <div>
       <div onClick="{{ toggleNav }}" style="position:fixed;inset:0;z-index:64;background:rgba(0,0,0,.5);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);animation:xsFade .35s ease"></div>
@@ -147,9 +142,12 @@
           </div>
         </div>
 
-        <!-- SĂRBĂTORI: ninsoare fină -->
+        <!-- SĂRBĂTORI: lumini calde estompate + ninsoare fină -->
         <sc-if value="{{ sarbatori }}" hint-placeholder-val="{{ true }}">
-          <div class="xs-snow" data-density="1" style="position:absolute;inset:0;z-index:5;pointer-events:none"></div>
+          <div style="position:absolute;inset:0;z-index:5;pointer-events:none">
+            <div class="xs-bokeh" style="position:absolute;inset:0"></div>
+            <div class="xs-snow" data-density="1" style="position:absolute;inset:0"></div>
+          </div>
         </sc-if>
 
         <!-- split title -->

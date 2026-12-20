@@ -113,6 +113,13 @@ class Component extends DCLogic {
   // ===== SĂRBĂTORI =====
   // Pune false ca să scoți pagina cu micul dejun de sărbători din meniu.
   SARBATORI = true;
+  // Pornește automat la 24 decembrie 2026, 00:00 ora României. Previzualizare înainte: /meniu?sarbatori=1
+  SARBATORI_START = Date.parse('2026-12-24T00:00:00+02:00');
+  sarbatoriOn() {
+    if (!this.SARBATORI) return false;
+    try { if (/[?&]sarbatori=1/.test(window.location.search)) return true; } catch (e) {}
+    return Date.now() >= this.SARBATORI_START;
+  }
   MIC_DEJUN = { sections: [
     { name: 'Sărbători · Holiday', items: [
       { ro: 'Mic dejun de sărbători', sub: 'Holiday breakfast · 820g · doar în perioada sărbătorilor', price: '65 lei', img: 'assets/sarbatori/mic-dejun.webp' },
@@ -376,7 +383,7 @@ class Component extends DCLogic {
   data() {
     if (this.state.menu === 'drinks') return this.DRINKS;
     if (this.state.menu === 'dessert') return this.DESSERT;
-    return this.SARBATORI ? [this.MIC_DEJUN, ...this.FOOD] : this.FOOD;
+    return this.sarbatoriOn() ? [this.MIC_DEJUN, ...this.FOOD] : this.FOOD;
   }
   total() { return this.data().length + 1; }
 

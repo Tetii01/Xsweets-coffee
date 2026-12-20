@@ -142,12 +142,9 @@
           </div>
         </div>
 
-        <!-- SĂRBĂTORI: lumini calde estompate + ninsoare fină -->
+        <!-- SĂRBĂTORI: ninsoare fină -->
         <sc-if value="{{ sarbatori }}" hint-placeholder-val="{{ true }}">
-          <div style="position:absolute;inset:0;z-index:5;pointer-events:none">
-            <div class="xs-bokeh" style="position:absolute;inset:0"></div>
-            <div class="xs-snow" data-density="1" style="position:absolute;inset:0"></div>
-          </div>
+          <div class="xs-snow" data-density="1" style="position:absolute;inset:0;z-index:5;pointer-events:none"></div>
         </sc-if>
 
         <!-- split title -->
@@ -440,6 +437,13 @@ class Component extends DCLogic {
   // ===== SĂRBĂTORI =====
   // Pune false ca să scoți meniul de mic dejun de sărbători + tot decorul (ninsoare, crenguțe, urare).
   SARBATORI = true;
+  // Pornește automat la 24 decembrie 2026, 00:00 ora României. Previzualizare înainte: /?sarbatori=1
+  SARBATORI_START = Date.parse('2026-12-24T00:00:00+02:00');
+  sarbatoriOn() {
+    if (!this.SARBATORI) return false;
+    try { if (/[?&]sarbatori=1/.test(window.location.search)) return true; } catch (e) {}
+    return Date.now() >= this.SARBATORI_START;
+  }
 
   state = {
     dark: true,
@@ -511,7 +515,7 @@ class Component extends DCLogic {
     this.setState({ navOpen: false });
     const el = document.getElementById(id);
     if (!el) return;
-    const off = 80 + (this.SARBATORI ? 40 : 0);
+    const off = 80 + (this.sarbatoriOn() ? 40 : 0);
     const y = Math.max(0, el.getBoundingClientRect().top + window.scrollY - off);
     try { window.scrollTo({ top: y, behavior: 'smooth' }); }
     catch (e) { window.scrollTo(0, y); }
@@ -583,7 +587,7 @@ class Component extends DCLogic {
       goLocatie: () => this.scrollToId('locatie'),
 
       // sărbători
-      sarbatori: this.SARBATORI,
+      sarbatori: this.sarbatoriOn(),
       goMicDejun: () => this.scrollToId('mic-dejun'),
       breakfastItems: [
         { n: 'Crenvurști', g: '120 g' }, { n: 'Omletă', g: '180 g' }, { n: 'Salam', g: '30 g' },

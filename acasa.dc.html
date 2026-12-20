@@ -107,6 +107,11 @@
     </sc-if>
   </header>
 
+  <!-- SĂRBĂTORI: instalație de beculețe pe marginile ecranului (desenată din sarbatori.js) -->
+  <sc-if value="{{ sarbatori }}" hint-placeholder-val="{{ true }}">
+    <div class="xs-lights" aria-hidden="true" style="position:fixed;inset:0;z-index:58;pointer-events:none;overflow:hidden"></div>
+  </sc-if>
+
   <sc-if value="{{ navOpen }}" hint-placeholder-val="{{ false }}">
     <div>
       <div onClick="{{ toggleNav }}" style="position:fixed;inset:0;z-index:64;background:rgba(0,0,0,.5);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);animation:xsFade .35s ease"></div>
@@ -179,7 +184,6 @@
                     <span style="font-size:10.5px;letter-spacing:2px;margin-top:3px;color:#F6E7C8">820 G</span>
                   </div>
                 </div>
-                <img src="assets/sarbatori/brad.webp" alt="" style="position:absolute;top:-34px;left:-36px;width:clamp(180px,56%,300px);transform:rotate(-14deg);pointer-events:none">
               </div>
 
               <!-- text -->
@@ -245,9 +249,6 @@
             <a href="/meniu" aria-label="Deschide meniul X Sweets and Coffee" style="display:block;max-width:440px;margin:0 auto;text-decoration:none">
               <div style="position:relative;aspect-ratio:3/4;border-radius:12px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.08);background:linear-gradient(160deg,#1a1013 0%,#0c0c0e 55%,#000 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:8%;transition:transform .5s ease,box-shadow .5s ease" style-hover="transform:translateY(-6px);box-shadow:0 40px 90px rgba(0,0,0,.62)">
                 <div style="position:absolute;inset:0;background:radial-gradient(90% 60% at 50% 30%, rgba(196,21,32,.16), transparent 60%);pointer-events:none"></div>
-                <sc-if value="{{ sarbatori }}" hint-placeholder-val="{{ true }}">
-                  <img src="assets/sarbatori/brad.webp" alt="" style="position:absolute;top:10px;left:-14px;width:50%;transform:rotate(-14deg);pointer-events:none">
-                </sc-if>
                 <img src="assets/logo-white.png" alt="Logo X Sweets and Coffee by Traxilvania — meniu cafenea Păltiniș, Sibiu" style="width:min(240px,60%);height:auto;position:relative;z-index:1">
                 <div style="display:flex;align-items:center;gap:16px;margin-top:10px;position:relative;z-index:1">
                   <span style="width:44px;height:1px;background:rgba(216,50,61,.7)"></span>

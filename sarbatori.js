@@ -1,5 +1,5 @@
-/* Decor de sărbători: ninsoare fină + scroll la #mic-dejun din link.
-   Rulează doar unde există elemente .xs-snow (randate doar când flag-ul SARBATORI e true).
+/* Decor de sărbători: ninsoare fină, instalație de beculețe pe margini + scroll la #mic-dejun din link.
+   Rulează doar unde există elemente .xs-snow / .xs-lights (randate doar când flag-ul SARBATORI e true).
    Ca să scoți decorul: pune SARBATORI = false în acasa.dc.html și Meniu.dc.html. */
 (function () {
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -82,9 +82,118 @@
     });
   }
 
+  /* ---------- Instalație de beculețe (lumină caldă) pe marginile ecranului ---------- */
+  var NS = 'http://www.w3.org/2000/svg';
+  function el(tag, attrs, parent) {
+    var e = document.createElementNS(NS, tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  function makeLights(host) {
+    if (started.has(host)) return;
+    started.add(host);
+    var svg = el('svg', { width: '100%', height: '100%', style: 'position:absolute;inset:0;overflow:visible' }, host);
+    var seed = 7;
+    function rand() { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }
+
+    function topEdge() {
+      var strip = document.querySelector('.xs-strip');
+      var hdr = document.querySelector('header');
+      var b = strip ? strip.getBoundingClientRect().bottom : (hdr ? hdr.getBoundingClientRect().bottom : 0);
+      return Math.max(0, Math.round(b));
+    }
+
+    function bulb(g, x, y, rot) {
+      var d = (2.6 + rand() * 3.2).toFixed(2), dl = (-rand() * 6).toFixed(2);
+      var b = el('g', { transform: 'translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ') rotate(' + rot.toFixed(1) + ')' }, g);
+      var tw = el('g', { 'class': 'xs-bulb', style: 'animation-duration:' + d + 's;animation-delay:' + dl + 's' }, b);
+      el('circle', { cx: 0, cy: 5, r: 19, fill: 'url(#xsGlow)' }, tw);
+      el('rect', { x: -1.3, y: -0.5, width: 2.6, height: 2.6, rx: 0.6, fill: '#2b2520' }, tw);
+      el('ellipse', { cx: 0, cy: 5, rx: 2.5, ry: 3.6, fill: 'url(#xsBulb)' }, tw);
+    }
+
+    function build() {
+      while (svg.firstChild) svg.removeChild(svg.firstChild);
+      seed = 7;
+      var W = host.clientWidth, H = host.clientHeight;
+      if (!W || !H) return;
+      var mobile = W < 700;
+      var defs = el('defs', {}, svg);
+      var st = el('style', {}, defs);
+      st.textContent = '@keyframes xsTw{0%,100%{opacity:1}50%{opacity:.5}}' +
+        '.xs-bulb{animation:xsTw 3s ease-in-out infinite}' +
+        '@media (prefers-reduced-motion:reduce){.xs-bulb{animation:none}}';
+      var gl = el('radialGradient', { id: 'xsGlow' }, defs);
+      el('stop', { offset: '0', 'stop-color': '#FFD08A', 'stop-opacity': '.85' }, gl);
+      el('stop', { offset: '.35', 'stop-color': '#FFB55E', 'stop-opacity': '.32' }, gl);
+      el('stop', { offset: '1', 'stop-color': '#FF9A3C', 'stop-opacity': '0' }, gl);
+      var bl = el('radialGradient', { id: 'xsBulb', cx: '.4', cy: '.35', r: '.7' }, defs);
+      el('stop', { offset: '0', 'stop-color': '#FFFDF4' }, bl);
+      el('stop', { offset: '.45', 'stop-color': '#FFE3A8' }, bl);
+      el('stop', { offset: '1', 'stop-color': '#F0A64A' }, bl);
+
+      var wireCol = 'rgba(52,44,36,.95)';
+      var g = el('g', {}, svg);
+      var top = topEdge();
+
+      // ghirlandă sus: arcade (catenare) agățate sub bandă
+      var swags = Math.max(2, Math.min(6, Math.round(W / (mobile ? 190 : 300))));
+      var sw = W / swags, sag = mobile ? 20 : 30, y0 = top + 1;
+      var d = 'M0 ' + y0;
+      for (var i = 0; i < swags; i++) {
+        var x1 = i * sw, x2 = (i + 1) * sw;
+        d += ' Q' + (x1 + sw / 2).toFixed(1) + ' ' + (y0 + sag * 2).toFixed(1) + ' ' + x2.toFixed(1) + ' ' + y0;
+      }
+      el('path', { d: d, stroke: wireCol, 'stroke-width': 1.3, fill: 'none' }, g);
+      var per = mobile ? 5 : 7;
+      for (i = 0; i < swags; i++) {
+        for (var k = 1; k < per; k++) {
+          var t = k / per, xa = i * sw, xm = xa + sw / 2, xb = xa + sw;
+          var x = (1 - t) * (1 - t) * xa + 2 * (1 - t) * t * xm + t * t * xb;
+          var y = (1 - t) * (1 - t) * y0 + 2 * (1 - t) * t * (y0 + sag * 2) + t * t * y0;
+          bulb(g, x, y, (rand() - 0.5) * 30);
+        }
+      }
+
+      // laterale: șiraguri care coboară pe marginile stânga / dreapta
+      var inset = mobile ? 5 : 9, step = mobile ? 54 : 62;
+      [inset, W - inset].forEach(function (xBase, side) {
+        var pts = [], yy;
+        for (yy = y0; yy <= H + 180; yy += 6) pts.push([xBase + Math.sin(yy / 47 + side * 2) * 2.5, yy]);
+        el('path', { d: 'M' + pts.map(function (p) { return p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join(' L'), stroke: wireCol, 'stroke-width': 1.2, fill: 'none' }, g);
+        var n = 0;
+        for (yy = y0 + step * 0.6; yy <= H + 170; yy += step) {
+          var xw = xBase + Math.sin(yy / 47 + side * 2) * 2.5;
+          var off = (n++ % 2 ? 1 : -1) * 3;
+          bulb(g, xw + off, yy, (side ? -1 : 1) * (n % 2 ? 18 : -18) + (rand() - 0.5) * 16);
+        }
+      });
+    }
+
+    var lastW = 0, lastH = 0, lastTop = -1;
+    var _build = build;
+    build = function (force) {
+      var W = host.clientWidth, H = host.clientHeight, T = topEdge();
+      // pe telefon bara de adresă schimbă înălțimea la scroll: nu redesenăm pentru asta
+      if (force !== true && W === lastW && T === lastTop && H <= lastH + 150) return;
+      lastW = W; lastH = H; lastTop = T;
+      _build();
+    };
+    build(true);
+    var tmr;
+    function rebuild() { clearTimeout(tmr); tmr = setTimeout(build, 120); }
+    window.addEventListener('resize', rebuild, { passive: true });
+    // banda de sus poate apărea după ce fonturile se încarcă
+    setTimeout(build, 600);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(build);
+  }
+
   function scan() {
     var els = document.querySelectorAll('.xs-snow');
     for (var i = 0; i < els.length; i++) makeSnow(els[i]);
+    var ls = document.querySelectorAll('.xs-lights');
+    for (var j = 0; j < ls.length; j++) makeLights(ls[j]);
   }
 
   // Link din pagina de meniu: /#mic-dejun -> derulează după ce pagina s-a randat

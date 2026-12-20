@@ -71,6 +71,11 @@
   @keyframes xsUp{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:translateY(0)}}
   @keyframes xsFade{from{opacity:0}to{opacity:1}}
   @keyframes xsSlideIn{from{transform:translateX(100%)}to{transform:translateX(0)}}
+  /* ===== SĂRBĂTORI ===== */
+  .xs-strip-short{display:none}
+  @media(max-width:640px){.xs-strip-long{display:none}.xs-strip-short{display:inline}.xs-strip-cta{display:none}.xs-strip{font-size:10.5px !important;letter-spacing:1.4px !important;gap:9px !important}}
+  .xs-md-list{display:grid;grid-template-columns:1fr 1fr;grid-auto-flow:column;grid-template-rows:repeat(5,auto);gap:11px 30px}
+  @media(max-width:560px){.xs-md-list{grid-template-columns:1fr;grid-auto-flow:row;grid-template-rows:none}}
 </style>
 </helmet>
 
@@ -90,6 +95,16 @@
       </div>
       <button onClick="{{ toggleNav }}" aria-label="Meniu" class="xs-burger" style="display:none;align-items:center;justify-content:center;width:40px;height:40px;border:1px solid var(--border);background:var(--surface);border-radius:10px;cursor:pointer;color:var(--text);font-size:17px;margin-left:4px">☰</button>
     </nav>
+
+    <!-- SĂRBĂTORI: bandă meniu mic dejun -->
+    <sc-if value="{{ sarbatori }}" hint-placeholder-val="{{ true }}">
+      <button onClick="{{ goMicDejun }}" class="xs-strip" aria-label="Vezi meniul special de mic dejun de sărbători" style="position:absolute;top:100%;left:0;right:0;display:flex;align-items:center;justify-content:center;gap:12px;height:38px;padding:0 14px;border:none;border-bottom:1px solid rgba(205,178,126,.35);cursor:pointer;background:linear-gradient(90deg,#4a080d,#8c0e17 50%,#4a080d);color:#F6F1E7;font-family:'Montserrat',sans-serif;font-size:11.5px;letter-spacing:2.2px;text-transform:uppercase;white-space:nowrap" style-hover="filter:brightness(1.15)">
+        <img src="assets/sarbatori/brad-mic.webp" alt="" style="height:26px;width:auto;flex-shrink:0">
+        <span class="xs-strip-long">Meniu special de sărbători · <strong style="font-weight:600">Mic dejun</strong> · 65 lei</span>
+        <span class="xs-strip-short">Mic dejun de sărbători · 65 lei</span>
+        <span style="color:#E9D3A4"><span class="xs-strip-cta">Vezi </span>→</span>
+      </button>
+    </sc-if>
   </header>
 
   <sc-if value="{{ navOpen }}" hint-placeholder-val="{{ false }}">
@@ -127,6 +142,11 @@
           </div>
         </div>
 
+        <!-- SĂRBĂTORI: ninsoare fină -->
+        <sc-if value="{{ sarbatori }}" hint-placeholder-val="{{ true }}">
+          <div class="xs-snow" data-density="1" style="position:absolute;inset:0;z-index:5;pointer-events:none"></div>
+        </sc-if>
+
         <!-- split title -->
         <div style="{{ titleWrapStyle }}">
           <h1 style="margin:0;display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px">
@@ -142,6 +162,49 @@
 
     <!-- ===================== CONTENT ===================== -->
     <div style="{{ contentStyle }}">
+
+          <!-- ===================== SĂRBĂTORI: MIC DEJUN ===================== -->
+          <sc-if value="{{ sarbatori }}" hint-placeholder-val="{{ true }}">
+          <section id="mic-dejun" aria-label="Mic dejun de sărbători" style="position:relative;overflow:hidden;border-bottom:1px solid var(--border2);background:radial-gradient(70% 60% at 22% 35%, rgba(196,21,32,.13), transparent 65%),var(--bg)">
+            <div class="xs-snow" data-density=".5" style="position:absolute;inset:0;z-index:0;pointer-events:none"></div>
+            <div style="position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:clamp(80px,11vw,130px) clamp(22px,6vw,60px) clamp(72px,10vw,120px);display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:clamp(44px,6vw,84px);align-items:center">
+
+              <!-- poza -->
+              <div style="position:relative;width:100%;max-width:500px;margin:0 auto">
+                <div style="position:relative;aspect-ratio:1/1;border-radius:22px;overflow:hidden;background:#161617 url('assets/sarbatori/tabla.webp') center/cover;box-shadow:0 40px 90px rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.07)">
+                  <div style="position:absolute;inset:0;background:radial-gradient(65% 55% at 50% 50%, rgba(255,255,255,.07), transparent 72%)"></div>
+                  <img src="assets/sarbatori/mic-dejun.webp" alt="Platou mic dejun de sărbători la X Sweets and Coffee, Păltiniș: omletă, crenvurști, salam, telemea, cașcaval, fasole, salată de vinete, legume și pâine prăjită" loading="lazy" style="position:absolute;left:50%;top:53%;width:114%;max-width:none;transform:translate(-50%,-50%);filter:drop-shadow(0 26px 30px rgba(0,0,0,.55))">
+                  <div style="position:absolute;right:clamp(14px,4%,24px);bottom:clamp(14px,4%,24px);width:clamp(84px,22%,104px);aspect-ratio:1/1;border-radius:50%;background:#C41520;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 14px 34px rgba(0,0,0,.5);border:1px solid rgba(233,211,164,.6)">
+                    <span style="font-family:'Cormorant Garamond',serif;font-weight:700;font-size:clamp(1.8rem,5vw,2.3rem);line-height:1">65<span style="font-size:.42em;font-weight:600;margin-left:3px">lei</span></span>
+                    <span style="font-size:10.5px;letter-spacing:2px;margin-top:3px;color:#F6E7C8">820 G</span>
+                  </div>
+                </div>
+                <img src="assets/sarbatori/brad.webp" alt="" style="position:absolute;top:-34px;left:-36px;width:clamp(180px,56%,300px);transform:rotate(-14deg);pointer-events:none">
+              </div>
+
+              <!-- text -->
+              <div style="max-width:520px;width:100%;margin:0 auto">
+                <p style="display:flex;align-items:center;gap:10px;font-size:12px;letter-spacing:4px;text-transform:uppercase;color:#E9D3A4;margin:0 0 18px"><span style="color:var(--gold);font-size:14px;letter-spacing:0">✦</span>Doar în perioada sărbătorilor</p>
+                <h2 style="font-family:'Cormorant Garamond',serif;font-weight:600;font-size:clamp(2.3rem,5.4vw,3.7rem);line-height:1.02;margin:0 0 22px;color:var(--text)">Mic dejun<br><em style="font-weight:500;color:#E9D3A4">de sărbători</em></h2>
+                <p style="font-size:clamp(1rem,1.5vw,1.1rem);line-height:1.85;color:var(--text2);margin:0 0 30px;text-wrap:pretty">Un meniu special, pe care îl servim doar în perioada sărbătorilor: un platou generos, gătit pe loc, pentru diminețile de iarnă la munte.</p>
+                <p style="font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--muted);margin:0 0 14px">Ce conține</p>
+                <div class="xs-md-list" style="margin:0 0 36px">
+                  <sc-for list="{{ breakfastItems }}" as="it" hint-placeholder-count="10">
+                    <div style="display:flex;align-items:baseline;gap:8px;font-size:.95rem;min-width:0">
+                      <span style="color:var(--text);white-space:nowrap">{{ it.n }}</span>
+                      <span style="flex:1;min-width:10px;border-bottom:1px dotted rgba(255,255,255,.2);transform:translateY(-4px)"></span>
+                      <span style="color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap">{{ it.g }}</span>
+                    </div>
+                  </sc-for>
+                </div>
+                <div style="display:flex;flex-wrap:wrap;gap:12px">
+                  <button onClick="{{ openRes }}" style="display:inline-flex;align-items:center;gap:10px;background:var(--gold);color:#fff;border:none;cursor:pointer;font-size:13.5px;letter-spacing:1.5px;text-transform:uppercase;padding:16px 30px;border-radius:40px;box-shadow:var(--shadow)" style-hover="background:#fff;color:#111">Rezervă o masă →</button>
+                  <a href="/meniu" style="display:inline-flex;align-items:center;gap:10px;color:var(--text);border:1px solid var(--border);text-decoration:none;font-size:13.5px;letter-spacing:1.5px;text-transform:uppercase;padding:16px 26px;border-radius:40px" style-hover="border-color:var(--gold)">Tot meniul</a>
+                </div>
+              </div>
+            </div>
+          </section>
+          </sc-if>
 
           <!-- DESPRE NOI -->
           <section id="despre" style="max-width:1080px;margin:0 auto;padding:clamp(72px,11vw,132px) clamp(20px,6vw,60px)">
@@ -182,6 +245,9 @@
             <a href="/meniu" aria-label="Deschide meniul X Sweets and Coffee" style="display:block;max-width:440px;margin:0 auto;text-decoration:none">
               <div style="position:relative;aspect-ratio:3/4;border-radius:12px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.08);background:linear-gradient(160deg,#1a1013 0%,#0c0c0e 55%,#000 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:8%;transition:transform .5s ease,box-shadow .5s ease" style-hover="transform:translateY(-6px);box-shadow:0 40px 90px rgba(0,0,0,.62)">
                 <div style="position:absolute;inset:0;background:radial-gradient(90% 60% at 50% 30%, rgba(196,21,32,.16), transparent 60%);pointer-events:none"></div>
+                <sc-if value="{{ sarbatori }}" hint-placeholder-val="{{ true }}">
+                  <img src="assets/sarbatori/brad.webp" alt="" style="position:absolute;top:10px;left:-14px;width:50%;transform:rotate(-14deg);pointer-events:none">
+                </sc-if>
                 <img src="assets/logo-white.png" alt="Logo X Sweets and Coffee by Traxilvania — meniu cafenea Păltiniș, Sibiu" style="width:min(240px,60%);height:auto;position:relative;z-index:1">
                 <div style="display:flex;align-items:center;gap:16px;margin-top:10px;position:relative;z-index:1">
                   <span style="width:44px;height:1px;background:rgba(216,50,61,.7)"></span>
@@ -306,6 +372,17 @@
           </div>
         </div>
       </div>
+      <!-- SĂRBĂTORI: urare -->
+      <sc-if value="{{ sarbatori }}" hint-placeholder-val="{{ true }}">
+        <div style="margin-top:56px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px">
+          <div style="display:flex;align-items:center;justify-content:center;gap:clamp(8px,2vw,16px)">
+            <img src="assets/sarbatori/brad-mic.webp" alt="" style="width:clamp(58px,14vw,110px);height:auto;transform:scaleX(-1)">
+            <span style="font-family:'Cormorant Garamond',serif;font-style:italic;font-weight:500;font-size:clamp(1.6rem,4.4vw,2.3rem);color:var(--text);white-space:nowrap">Sărbători fericite!</span>
+            <img src="assets/sarbatori/brad-mic.webp" alt="" style="width:clamp(58px,14vw,110px);height:auto">
+          </div>
+          <p style="margin:0;color:var(--muted);font-size:.9rem;letter-spacing:.4px">Vă așteptăm cu drag la munte, în Păltiniș.</p>
+        </div>
+      </sc-if>
       <div style="margin-top:52px;padding-top:26px;border-top:1px solid var(--border2);display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center">
         <span style="font-size:.85rem;color:var(--muted)">© {{ year }} X Sweets and Coffee by Traxilvania. Toate drepturile rezervate.</span>
         <span style="font-size:.85rem;color:var(--muted)">Păltiniș · Sibiu · România</span>
@@ -361,6 +438,10 @@
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:&quot;100%&quot;,&quot;height&quot;:&quot;100%&quot;},&quot;accent&quot;:{&quot;editor&quot;:&quot;color&quot;,&quot;default&quot;:&quot;#C41520&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Aspect&quot;,&quot;options&quot;:[&quot;#C41520&quot;,&quot;#A81018&quot;,&quot;#D8323D&quot;,&quot;#9E0B12&quot;]}}">
 class Component extends DCLogic {
+  // ===== SĂRBĂTORI =====
+  // Pune false ca să scoți meniul de mic dejun de sărbători + tot decorul (ninsoare, crenguțe, urare).
+  SARBATORI = true;
+
   state = {
     dark: true,
     progress: 0,
@@ -431,7 +512,8 @@ class Component extends DCLogic {
     this.setState({ navOpen: false });
     const el = document.getElementById(id);
     if (!el) return;
-    const y = Math.max(0, el.getBoundingClientRect().top + window.scrollY - 80);
+    const off = 80 + (this.SARBATORI ? 40 : 0);
+    const y = Math.max(0, el.getBoundingClientRect().top + window.scrollY - off);
     try { window.scrollTo({ top: y, behavior: 'smooth' }); }
     catch (e) { window.scrollTo(0, y); }
   }
@@ -501,6 +583,16 @@ class Component extends DCLogic {
       goGalerie: () => { this.setState({ navOpen: false }); window.location.href = 'Galerie.dc.html'; },
       goLocatie: () => this.scrollToId('locatie'),
 
+      // sărbători
+      sarbatori: this.SARBATORI,
+      goMicDejun: () => this.scrollToId('mic-dejun'),
+      breakfastItems: [
+        { n: 'Crenvurști', g: '120 g' }, { n: 'Omletă', g: '180 g' }, { n: 'Salam', g: '30 g' },
+        { n: 'Fasole în sos de tomate', g: '90 g' }, { n: 'Salată de vinete', g: '90 g' },
+        { n: 'Telemea', g: '25 g' }, { n: 'Cașcaval', g: '25 g' }, { n: 'Roșii', g: '80 g' },
+        { n: 'Castraveți', g: '80 g' }, { n: 'Pâine', g: '100 g' },
+      ],
+
       sunStyle: { display: s.dark ? 'none' : 'block', fontSize: '17px' },
       moonStyle: { display: s.dark ? 'block' : 'none', fontSize: '16px' },
 
@@ -560,5 +652,6 @@ class Component extends DCLogic {
 }
 </script>
 <script src="cookies.js" defer></script>
+<script src="sarbatori.js" defer></script>
 </body>
 </html>

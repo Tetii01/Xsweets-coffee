@@ -110,6 +110,27 @@
 class Component extends DCLogic {
   state = { menu: 'food', idx: 0, flip: null, flipRot: 0 };
 
+  // ===== SĂRBĂTORI =====
+  // Pune false ca să scoți pagina cu micul dejun de sărbători din meniu.
+  SARBATORI = true;
+  MIC_DEJUN = { sections: [
+    { name: 'Sărbători · Holiday', items: [
+      { ro: 'Mic dejun de sărbători', sub: 'Holiday breakfast · 820g · doar în perioada sărbătorilor', price: '65 lei', img: 'assets/sarbatori/mic-dejun.webp' },
+    ]},
+    { name: 'Ce conține · Includes', items: [
+      { ro: 'Crenvurști · 120g', sub: '', price: '' },
+      { ro: 'Omletă · 180g', sub: '', price: '' },
+      { ro: 'Salam · 30g', sub: '', price: '' },
+      { ro: 'Fasole în sos de tomate · 90g', sub: '', price: '' },
+      { ro: 'Salată de vinete · 90g', sub: '', price: '' },
+      { ro: 'Telemea · 25g', sub: '', price: '' },
+      { ro: 'Cașcaval · 25g', sub: '', price: '' },
+      { ro: 'Roșii · 80g', sub: '', price: '' },
+      { ro: 'Castraveți · 80g', sub: '', price: '' },
+      { ro: 'Pâine · 100g', sub: '', price: '' },
+    ]},
+  ]};
+
   FOOD = [
     { sections: [
       { name: 'Ciorbe · Soups', items: [
@@ -355,7 +376,7 @@ class Component extends DCLogic {
   data() {
     if (this.state.menu === 'drinks') return this.DRINKS;
     if (this.state.menu === 'dessert') return this.DESSERT;
-    return this.FOOD;
+    return this.SARBATORI ? [this.MIC_DEJUN, ...this.FOOD] : this.FOOD;
   }
   total() { return this.data().length + 1; }
 
